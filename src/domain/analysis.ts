@@ -10,7 +10,7 @@ const stationDrying = new Map([['晾晒与低温烘干', air | flat | tumble], [
 const dryName = (dry: number) => dry & air ? '悬挂晾干' : dry & flat ? '平摊晾干' : '低温滚筒'
 const kg = (weight: number) => weight.toFixed(2) + ' kg'
 
-export function evaluate(items: Item[], parameters: Parameters): Result {
+export function evaluate(items: Item[], parameters: Parameters, manualHoldIds?: ReadonlySet<string>): Result {
   const available = stationDrying.get(String(parameters.dryer)) ?? (air | flat | tumble)
   const program = parameters.machine === '仅标准' ? 2 : parameters.machine === '标准与柔和' ? 1 : 0
   const enteredCapacity = Number(parameters.load)
@@ -26,6 +26,8 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
     const dries = (drying.get(String(item.values.dry)) ?? 0) & available
     const color = String(item.values.color)
     const reasons: string[] = []
+    // 更改单合并后仍待人工核对的织物，试算一律转人工，不参与合批
+    if (manualHoldIds?.has(item.id)) reasons.push('洗标更改单待人工核对，核对完成后按新洗标排批')
     if (maxIntensity === -1) reasons.push(mode === '交专业养护' || mode === '仅手洗' ? mode : '补查洗标')
     else if (maxIntensity < program) reasons.push('本班没有足够柔和的机洗档')
     if (!Number.isFinite(minWater) || !Number.isFinite(maxWater) || minWater < 0 || maxWater > 95 || minWater > maxWater) reasons.push('最低水温与洗标上限不相容')

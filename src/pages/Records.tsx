@@ -9,6 +9,7 @@ import { useWorkspace, workspace } from '../store'
 import SectionHead from '../components/SectionHead'
 import RecordTable from '../components/RecordTable'
 import RecordEditor from '../components/RecordEditor'
+import ChangeOrderPanel from '../components/ChangeOrderPanel'
 
 export default function Records() {
   const { items, role } = useWorkspace()
@@ -22,7 +23,8 @@ export default function Records() {
     <SectionHead title={meta.modules[1]} hint="筛选本批资料。演算可直接引用这里的记录。">
       {editable && <Button primary onClick={() => setEdited(emptyRecord(fields))}>新增记录</Button>}
     </SectionHead>
-    <section className="panel">
+    <ChangeOrderPanel />
+    <section className="panel records-table-panel">
       <div className="filters">
         <label className="field"><span>搜索记录</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="名称、分组、备注或字段值" /></label>
         <label className="field"><span>分组</span><select value={group} onChange={event => setGroup(event.target.value)}><option value="">全部分组</option>

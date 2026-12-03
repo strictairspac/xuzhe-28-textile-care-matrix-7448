@@ -8,7 +8,16 @@ export function readState(): State | undefined {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
     if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
-    return data
+    // 新版本新增的更改单台账与核对队列：旧快照缺省时补空数组，保留已有记录
+    return {
+      items: data.items,
+      runs: data.runs,
+      handoffs: data.handoffs,
+      role: data.role,
+      orders: Array.isArray(data.orders) ? data.orders : [],
+      reviews: Array.isArray(data.reviews) ? data.reviews : [],
+      trails: data.trails && typeof data.trails === 'object' ? data.trails : {},
+    }
   } catch {
     return undefined
   }
